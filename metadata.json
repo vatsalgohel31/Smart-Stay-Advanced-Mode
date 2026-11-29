@@ -1,0 +1,6 @@
+{
+  "name": "Gatehouse",
+  "description": "Mobile-first Society Gate Management system for Guards, Residents, and Admins with real-time visitor approvals, 6-digit gate passes, community notices, polls, and complaints.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

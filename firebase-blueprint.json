@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "UserPublicProfile": {
+      "title": "User Public Profile",
+      "description": "Non-PII public profile and flat linkage for a Firebase-authenticated Smart Stay member.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Member display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "flatNumber": {
+          "type": "string",
+          "description": "Assigned society flat number.",
+          "minLength": 0,
+          "maxLength": 20,
+          "pattern": "^(|[A-Z0-9\\-]{2,20})$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Member role within Smart Stay.",
+          "enum": ["resident", "guard", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "flatNumber", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "User Private Info",
+      "description": "Isolated PII record (email and phone) accessible only to the owning user or an admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified account email address.",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional resident phone number.",
+          "minLength": 0,
+          "maxLength": 20,
+          "pattern": "^(|[0-9+\\-\\s]{7,20})$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["uid", "email", "phone", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "Admin Grant",
+      "description": "Trusted admin role assignment document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "GuestPass": {
+      "title": "Guest Pass",
+      "description": "6-digit pre-approved visitor gate pass created by a member for their flat.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "flatNumber": {
+          "type": "string",
+          "description": "Flat number authorizing the guest.",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]{2,20}$"
+        },
+        "guestName": {
+          "type": "string",
+          "description": "Guest full name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Purpose of visit.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "code": {
+          "type": "string",
+          "description": "6-digit gate pass code.",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[0-9]{6}$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle state of the pass.",
+          "enum": ["active", "used", "revoked"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "flatNumber", "guestName", "purpose", "code", "status", "createdAt", "updatedAt"]
+    },
+    "SocietyComplaint": {
+      "title": "Society Complaint",
+      "description": "Maintenance or security complaint submitted by an authenticated member.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "flatNumber": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^[A-Z0-9\\-]{2,20}$"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["water", "electricity", "lift", "parking", "cleaning", "security", "other"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open", "resolved"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUid", "flatNumber", "category", "title", "description", "status", "createdAt", "updatedAt"]
+    },
+    "SocietyNotice": {
+      "title": "Society Notice",
+      "description": "Official announcement published by a Smart Stay admin.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["society"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["authorUid", "authorName", "title", "body", "visibility", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Public profile & flat assignment for a Smart Stay user."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII (email, phone) strictly restricted to the owner or admin."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Trusted admin grant documents."
+    },
+    "/guestPasses/{passId}": {
+      "schema": { "$ref": "#/entities/GuestPass" },
+      "description": "Pre-approved 6-digit guest passes owned by the resident/member."
+    },
+    "/firestoreComplaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/SocietyComplaint" },
+      "description": "Maintenance complaints owned by the member and managed by admins."
+    },
+    "/societyNotices/{noticeId}": {
+      "schema": { "$ref": "#/entities/SocietyNotice" },
+      "description": "Official Smart Stay society notices published by admins."
+    }
+  }
+}

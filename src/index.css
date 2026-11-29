@@ -1,0 +1,211 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    /* Typography */
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Core Surfaces & Text */
+    --bg-canvas: #f5f7fb;
+    --bg-surface: rgba(255, 255, 255, 0.86);
+    --bg-surface-solid: #ffffff;
+    --bg-elevated: rgba(255, 255, 255, 0.94);
+    --bg-subtle: #eef2ff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border-subtle: rgba(15, 23, 42, 0.08);
+    --border-strong: rgba(15, 23, 42, 0.16);
+
+    /* Brand Palette: Deep Indigo/Violet + Electric Cyan */
+    --color-primary: #4338ca;
+    --color-primary-hover: #3730a3;
+    --color-primary-soft: rgba(67, 56, 202, 0.1);
+    --color-violet: #6d28d9;
+    --color-accent: #06b6d4;
+    --color-accent-soft: rgba(6, 182, 212, 0.14);
+
+    /* Semantic Status Colors */
+    --status-pending-bg: #fef3c7;
+    --status-pending-text: #92400e;
+    --status-pending-border: #fde68a;
+
+    --status-approved-bg: #dcfce7;
+    --status-approved-text: #166534;
+    --status-approved-border: #bbf7d0;
+
+    --status-denied-bg: #fee2e2;
+    --status-denied-text: #991b1b;
+    --status-denied-border: #fecaca;
+
+    --status-inside-bg: #dbeafe;
+    --status-inside-text: #1e40af;
+    --status-inside-border: #bfdbfe;
+
+    --status-exited-bg: #f1f5f9;
+    --status-exited-text: #475569;
+    --status-exited-border: #cbd5e1;
+
+    /* Radius, Spacing & Shadow Tokens */
+    --gh-radius-sm: 0.5rem;
+    --gh-radius-md: 0.75rem;
+    --gh-radius-lg: 1rem;
+    --gh-radius-xl: 1.25rem;
+    --space-card: 1.25rem;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px -12px rgba(30, 27, 75, 0.12);
+    --shadow-glass: 0 8px 32px -8px rgba(49, 46, 129, 0.16);
+    --shadow-glow: 0 0 0 1px rgba(67, 56, 202, 0.15), 0 12px 30px -10px rgba(6, 182, 212, 0.25);
+  }
+
+  .dark {
+    --bg-canvas: #090d16;
+    --bg-surface: rgba(17, 24, 39, 0.78);
+    --bg-surface-solid: #111827;
+    --bg-elevated: rgba(24, 33, 52, 0.9);
+    --bg-subtle: rgba(79, 70, 229, 0.14);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.28);
+
+    --color-primary: #6366f1;
+    --color-primary-hover: #818cf8;
+    --color-primary-soft: rgba(99, 102, 241, 0.18);
+    --color-violet: #8b5cf6;
+    --color-accent: #22d3ee;
+    --color-accent-soft: rgba(34, 211, 238, 0.16);
+
+    --status-pending-bg: rgba(245, 158, 11, 0.16);
+    --status-pending-text: #fcd34d;
+    --status-pending-border: rgba(245, 158, 11, 0.35);
+
+    --status-approved-bg: rgba(34, 197, 94, 0.16);
+    --status-approved-text: #86efac;
+    --status-approved-border: rgba(34, 197, 94, 0.35);
+
+    --status-denied-bg: rgba(239, 68, 68, 0.16);
+    --status-denied-text: #fca5a5;
+    --status-denied-border: rgba(239, 68, 68, 0.35);
+
+    --status-inside-bg: rgba(59, 130, 246, 0.18);
+    --status-inside-text: #93c5fd;
+    --status-inside-border: rgba(59, 130, 246, 0.35);
+
+    --status-exited-bg: rgba(148, 163, 184, 0.14);
+    --status-exited-text: #cbd5e1;
+    --status-exited-border: rgba(148, 163, 184, 0.25);
+
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+    --shadow-glass: 0 8px 32px -8px rgba(0, 0, 0, 0.65);
+    --shadow-glow: 0 0 0 1px rgba(99, 102, 241, 0.25), 0 14px 32px -10px rgba(34, 211, 238, 0.2);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    background-image:
+      radial-gradient(at 0% 0%, rgba(67, 56, 202, 0.08) 0px, transparent 48%),
+      radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.08) 0px, transparent 42%);
+    background-attachment: fixed;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 45%),
+      radial-gradient(at 100% 0%, rgba(34, 211, 238, 0.09) 0px, transparent 42%);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono, .tabular-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Design-token utility components */
+.glass-card {
+  background: var(--bg-surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.glass-header {
+  background: var(--bg-elevated);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: var(--border-subtle);
+}
+
+.brand-gradient {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-violet) 55%, var(--color-accent) 100%);
+}
+
+.brand-gradient-subtle {
+  background: linear-gradient(135deg, rgba(67, 56, 202, 0.12) 0%, rgba(109, 40, 217, 0.08) 50%, rgba(6, 182, 212, 0.12) 100%);
+}
+
+/* Status badge classes mapped to semantic tokens */
+.status-pending {
+  background-color: var(--status-pending-bg);
+  color: var(--status-pending-text);
+  border-color: var(--status-pending-border);
+}
+
+.status-approved {
+  background-color: var(--status-approved-bg);
+  color: var(--status-approved-text);
+  border-color: var(--status-approved-border);
+}
+
+.status-denied {
+  background-color: var(--status-denied-bg);
+  color: var(--status-denied-text);
+  border-color: var(--status-denied-border);
+}
+
+.status-inside {
+  background-color: var(--status-inside-bg);
+  color: var(--status-inside-text);
+  border-color: var(--status-inside-border);
+}
+
+.status-exited {
+  background-color: var(--status-exited-bg);
+  color: var(--status-exited-text);
+  border-color: var(--status-exited-border);
+}
+
+/* Accessible focus ring */
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,223 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  guard
+  resident
+  admin
+}
+
+enum RegistrationStatus {
+  pending
+  approved
+  rejected
+}
+
+enum VisitorEntryType {
+  code
+  walkin
+}
+
+enum VisitorStatus {
+  pending
+  approved
+  denied
+  inside
+  exited
+}
+
+enum ComplaintCategory {
+  water
+  electricity
+  lift
+  parking
+  cleaning
+  security
+  other
+}
+
+enum ComplaintStatus {
+  open
+  resolved
+}
+
+model Flat {
+  id         String     @id @default(uuid())
+  flatNumber String     @unique @map("flat_number")
+  wing       String     @default("")
+  floor      Int        @default(1)
+  createdAt  DateTime   @default(now()) @map("created_at")
+
+  users      User[]
+  visitors   Visitor[]
+  pollVotes  PollVote[]
+  complaints Complaint[]
+
+  @@map("flats")
+}
+
+model User {
+  id           String    @id @default(uuid())
+  fullName     String    @map("full_name")
+  role         UserRole
+  email        String?   @unique
+  passwordHash String?   @map("password_hash")
+  guardId      String?   @unique @map("guard_id")
+  pinHash      String?   @map("pin_hash")
+  phone        String?
+  flatId       String?   @map("flat_id")
+  flatNumber   String?   @map("flat_number")
+  isApproved   Boolean   @default(false) @map("is_approved")
+  refreshToken String?   @map("refresh_token")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  flat                Flat?                 @relation(fields: [flatId], references: [id], onDelete: SetNull)
+  reviewedRequests    RegistrationRequest[] @relation("ReviewedBy")
+  createdVisitors     Visitor[]             @relation("CreatedVisitors")
+  approvedVisitors    Visitor[]             @relation("ApprovedVisitors")
+  notices             Notice[]
+  messages            Message[]
+  createdPolls        Poll[]
+  pollVotes           PollVote[]
+  complaints          Complaint[]
+
+  @@map("users")
+}
+
+model RegistrationRequest {
+  id         String             @id @default(uuid())
+  fullName   String             @map("full_name")
+  flatNumber String             @map("flat_number")
+  phone      String
+  status     RegistrationStatus @default(pending)
+  reviewedBy String?            @map("reviewed_by")
+  reviewedAt DateTime?          @map("reviewed_at")
+  createdAt  DateTime           @default(now()) @map("created_at")
+
+  reviewer User? @relation("ReviewedBy", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@map("registration_requests")
+}
+
+model Visitor {
+  id              String           @id @default(uuid())
+  guestName       String           @map("guest_name")
+  guestPhone      String           @default("") @map("guest_phone")
+  flatId          String           @map("flat_id")
+  flatNumber      String           @map("flat_number")
+  purpose         String
+  entryType       VisitorEntryType @map("entry_type")
+  preapprovalCode String?          @map("preapproval_code")
+  codeExpiresAt   DateTime?        @map("code_expires_at")
+  codeUsedAt      DateTime?        @map("code_used_at")
+  status          VisitorStatus    @default(pending)
+  createdBy       String?          @map("created_by")
+  approvedBy      String?          @map("approved_by")
+  enteredAt       DateTime?        @map("entered_at")
+  exitedAt        DateTime?        @map("exited_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+
+  flat     Flat  @relation(fields: [flatId], references: [id], onDelete: Cascade)
+  creator  User? @relation("CreatedVisitors", fields: [createdBy], references: [id], onDelete: SetNull)
+  approver User? @relation("ApprovedVisitors", fields: [approvedBy], references: [id], onDelete: SetNull)
+
+  @@index([flatId])
+  @@index([status])
+  @@index([preapprovalCode])
+  @@map("visitors")
+}
+
+model Notice {
+  id         String   @id @default(uuid())
+  title      String
+  body       String
+  authorId   String?  @map("author_id")
+  authorName String   @map("author_name")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  author User? @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@map("notices")
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  senderId   String   @map("sender_id")
+  senderName String   @map("sender_name")
+  flatNumber String   @default("") @map("flat_number")
+  body       String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  sender User @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model Poll {
+  id        String    @id @default(uuid())
+  question  String
+  isClosed  Boolean   @default(false) @map("is_closed")
+  createdBy String?   @map("created_by")
+  createdAt DateTime  @default(now()) @map("created_at")
+  closedAt  DateTime? @map("closed_at")
+
+  creator User?        @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  options PollOption[]
+  votes   PollVote[]
+
+  @@map("polls")
+}
+
+model PollOption {
+  id        String     @id @default(uuid())
+  pollId    String     @map("poll_id")
+  label     String
+  sortOrder Int        @default(0) @map("sort_order")
+
+  poll  Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  votes PollVote[]
+
+  @@map("poll_options")
+}
+
+model PollVote {
+  id        String   @id @default(uuid())
+  pollId    String   @map("poll_id")
+  optionId  String   @map("option_id")
+  flatId    String   @map("flat_id")
+  voterId   String   @map("voter_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  poll   Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  option PollOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  flat   Flat       @relation(fields: [flatId], references: [id], onDelete: Cascade)
+  voter  User       @relation(fields: [voterId], references: [id], onDelete: Cascade)
+
+  @@unique([pollId, flatId])
+  @@map("poll_votes")
+}
+
+model Complaint {
+  id           String            @id @default(uuid())
+  flatId       String            @map("flat_id")
+  flatNumber   String            @map("flat_number")
+  residentId   String            @map("resident_id")
+  residentName String            @map("resident_name")
+  category     ComplaintCategory
+  title        String
+  description  String
+  status       ComplaintStatus   @default(open)
+  resolvedAt   DateTime?         @map("resolved_at")
+  createdAt    DateTime          @default(now()) @map("created_at")
+
+  flat     Flat @relation(fields: [flatId], references: [id], onDelete: Cascade)
+  resident User @relation(fields: [residentId], references: [id], onDelete: Cascade)
+
+  @@index([flatId])
+  @@map("complaints")
+}
